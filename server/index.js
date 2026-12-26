@@ -8,6 +8,7 @@ import Redis from "ioredis";
 import { Server } from "socket.io";
 import { WebSocketServer } from "ws";
 import { User, Ball, Prediction, Chat } from "./db.js";
+import cors from "cors";
 import { scoreboard } from "./logic.js";
 import { commentary, isAbusive, answer } from "./ai.js";
 import * as sim from "./sim.js";
@@ -37,7 +38,31 @@ if (ADMIN_EMAIL && ADMIN_PASSWORD)
 
 const app = express(),
   server = http.createServer(app);
-const io = new Server(server, { destroyUpgrade: false });
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    credentials: true,
+  }),
+);
+app.use(express.json({ limit: "10kb" }));  
+
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL?.replace(/\/$/, ""),
+].filter(Boolean);
+
+const io = new Server(server, {
+  destroyUpgrade: false,
+  cors: {
+    origin: allowedOrigins,
+    methods: ["GET", "POST"],
+    credentials: true,
+  },
+});
+
+
 const wss = new WebSocketServer({ noServer: true });
 const subs = new Set();
 function deliver({ matchId, msg }) {

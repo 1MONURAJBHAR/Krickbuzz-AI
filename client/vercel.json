@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://krickbuzz-ai.onrender.com/api/:path*"
+    },
+    {
+      "source": "/socket.io/:path*",
+      "destination": "https://krickbuzz-ai.onrender.com/socket.io/:path*"
+    }
+  ]
+}

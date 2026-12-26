@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
+
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
 const M = "/api/matches/demo";
 
-
 async function api(url, body) {
-
   const token = JSON.parse(localStorage.getItem("session") || "null")?.token;
 
-  const r = await fetch(url, {
+  const r = await fetch(`${API_BASE}${url}`, {
     method: body ? "POST" : "GET",
     body: body && JSON.stringify(body),
     headers: {
@@ -16,13 +16,10 @@ async function api(url, body) {
     },
   });
 
-
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || "Request failed");
   return data;
-
 }
-
 
 function Field({ label, name, type = "text" }) {
   return (
@@ -36,14 +33,12 @@ function Field({ label, name, type = "text" }) {
   );
 }
 
-
 const values = (e) => {
   e.preventDefault();
   return Object.fromEntries(new FormData(e.target));
 };
 
 export default function App() {
-
   const [session, setSession] = useState(() =>
     JSON.parse(localStorage.getItem("session") || "null"),
   );
@@ -59,7 +54,9 @@ export default function App() {
 
   useEffect(() => {
     let last = 0;
-    const socket = io();
+    const socket = io(API_BASE || undefined, {
+      transports: ["websocket", "polling"],
+    });
     socket.on("connect", () => {
       setOnline(true);
       socket.emit("join", { matchId: "demo", since: last });
@@ -75,7 +72,7 @@ export default function App() {
         last = e.seq;
         setBalls((b) => [...b, e].slice(-300));
       }
-      
+
       if (e.type === "commentary")
         setBalls((b) =>
           b.map((x) => (x.seq === e.seq ? { ...x, commentary: e.text } : x)),
