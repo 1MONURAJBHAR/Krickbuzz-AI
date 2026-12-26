@@ -1,0 +1,47 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #0d1b14;
+  color: #eef5ef;
+}
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 12px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+section {
+  background: #162a20;
+  border-radius: 12px;
+  padding: 14px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+input,
+button {
+  font: inherit;
+  padding: 8px;
+  margin: 3px;
+  border-radius: 8px;
+  border: 1px solid #567;
+}
+button {
+  background: #f5c542;
+  color: #111;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid #7cf;
+}
+.score {
+  font-size: 2.5rem;
+  margin: 0;
+}
+ul {
+  max-height: 280px;
+  overflow: auto;
+  padding-left: 18px;
+}
